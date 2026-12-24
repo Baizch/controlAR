@@ -31,13 +31,15 @@ pnpm start
 
 El frontend queda en <http://localhost:5173> y la API en <http://localhost:3000/health>. Los contenedores usan Node.js 26.15.1 y PostgreSQL 19.0. Compose espera a que PostgreSQL acepte conexiones antes de iniciar la API y a que la API esté lista antes de iniciar el frontend.
 
-La base PostgreSQL queda en la red interna de Compose como `db:5432`. Para comprobar que responde:
+Dentro de Compose, PostgreSQL está disponible en `db:5432`. Desde la máquina local, se puede usar cualquier cliente compatible con PostgreSQL con el host `127.0.0.1`, el puerto `5432`, la base `controlar`, el usuario `controlar` y la contraseña local `controlar_local`. Si se definió `DB_PORT` en `.env`, usar ese puerto en el cliente.
+
+Para comprobar que PostgreSQL responde:
 
 ```bash
 pnpm db:check
 ```
 
-Si los puertos locales ya están ocupados, se pueden definir `FRONTEND_PORT` y `API_PORT` en un archivo `.env` en la raíz antes de ejecutar Compose.
+Si los puertos locales ya están ocupados, se pueden definir `FRONTEND_PORT`, `API_PORT` y `DB_PORT` en un archivo `.env` en la raíz antes de ejecutar Compose.
 
 Para detener el entorno:
 
