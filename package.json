@@ -8,9 +8,11 @@
     "pnpm": "12.30.1"
   },
   "scripts": {
-    "start": "pnpm run dev",
+    "start:build": "docker compose up --build --wait",
+    "start": "docker compose up --no-build --pull never --wait",
+    "stop": "docker compose down",
+    "db:check": "docker compose exec -T db psql -U controlar -d controlar -v ON_ERROR_STOP=1 -c \"SELECT version();\"",
     "build": "pnpm -r --if-present run build",
-    "dev": "pnpm --filter @controlar/shared build && pnpm -r --parallel --if-present run dev",
     "typecheck": "pnpm -r --if-present run typecheck",
     "clean": "pnpm -r --if-present run clean"
   }

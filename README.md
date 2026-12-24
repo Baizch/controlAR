@@ -6,16 +6,46 @@ Este proyecto satisface la necesidad de un comercio del barrio de mejorar la for
 
 ## Cómo levantarlo
 
-Usar Node.js `26.15.1` (indicado en [`.nvmrc`](.nvmrc)) y pnpm `12.30.1` (fijado en [`package.json`](package.json)). Desde la raíz del repositorio:
+Antes de empezar, instalar Docker con Compose v2, iniciar Docker e instalar Node.js `26.15.1` con npm. Instalar la versión de pnpm fijada en [`package.json`](package.json) y comprobar que el comando muestra `12.30.1`:
 
 ```bash
-pnpm install
+npm install --global pnpm@12.30.1
+pnpm --version
+```
+
+Desde la raíz del repositorio, preparar y levantar el frontend, la API y PostgreSQL por primera vez:
+
+```bash
+pnpm start:build
+```
+
+Este comando construye las imágenes de la aplicación, obtiene la imagen de PostgreSQL si hace falta y levanta el entorno. Volver a ejecutarlo después de cambiar el código o las dependencias para reconstruir las imágenes.
+
+En los siguientes arranques, usar las imágenes existentes:
+
+```bash
 pnpm start
 ```
 
-`pnpm start` compila primero el paquete compartido y luego ejecuta su compilador en modo observación junto con el frontend en <http://localhost:5173> y la API en <http://localhost:3000/health>. Se puede comprobar la API con `curl -f http://localhost:3000/health`.
+`pnpm start` inicia los servicios sin construir ni descargar imágenes. Si falta alguna imagen, ejecutar `pnpm start:build`.
 
-Para verificar el proyecto, ejecutar `pnpm typecheck` y `pnpm build`.
+El frontend queda en <http://localhost:5173> y la API en <http://localhost:3000/health>. Los contenedores usan Node.js 26.15.1 y PostgreSQL 19.0. Compose espera a que PostgreSQL acepte conexiones antes de iniciar la API y a que la API esté lista antes de iniciar el frontend.
+
+La base PostgreSQL queda en la red interna de Compose como `db:5432`. Para comprobar que responde:
+
+```bash
+pnpm db:check
+```
+
+Si los puertos locales ya están ocupados, se pueden definir `FRONTEND_PORT` y `API_PORT` en un archivo `.env` en la raíz antes de ejecutar Compose.
+
+Para detener el entorno:
+
+```bash
+pnpm stop
+```
+
+`pnpm stop` conserva los datos en el volumen `postgres-data`. La conexión desde la API y las migraciones quedan para una próxima etapa. Las dependencias de la aplicación se instalan durante la compilación de la imagen.
 
 ## Alcance del MVP
 
