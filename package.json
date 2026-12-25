@@ -11,6 +11,7 @@
     "start:build": "docker compose up --build --wait",
     "start": "docker compose up --no-build --pull never --wait",
     "stop": "docker compose down",
+    "db:seed": "docker compose exec -T backend pnpm --filter @controlar/backend db:seed",
     "db:check": "docker compose exec -T db psql -U controlar -d controlar -v ON_ERROR_STOP=1 -c \"SELECT version();\"",
     "build": "pnpm -r --if-present run build",
     "typecheck": "pnpm -r --if-present run typecheck",

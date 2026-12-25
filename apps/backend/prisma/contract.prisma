@@ -1,0 +1,32 @@
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model productos {
+  id           Int            @id @default(autoincrement())
+  nombre       String
+  presentacion String
+  items        pedido_items[]
+
+  @@unique([nombre, presentacion])
+}
+
+model pedidos {
+  id            Int            @id @default(autoincrement())
+  fecha_entrega Date?
+  valor_final   Decimal(precision: 12, scale: 2)?
+  items         pedido_items[]
+}
+
+model pedido_items {
+  pedido_id   Int
+  producto_id Int
+  cantidad    Int
+  pedido      pedidos   @relation(fields: [pedido_id], references: [id], onDelete: Cascade)
+  producto    productos @relation(fields: [producto_id], references: [id], onDelete: Restrict)
+
+  @@id([pedido_id, producto_id])
+  @@check(expression: sql`cantidad > 0`, name: "pedido_items_cantidad_positiva")
+}

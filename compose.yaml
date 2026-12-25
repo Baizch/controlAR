@@ -10,7 +10,9 @@ services:
 
   backend:
     build: .
-    command: ["pnpm", "--filter", "@controlar/backend", "start"]
+    command: ["pnpm", "--filter", "@controlar/backend", "start:compose"]
+    environment:
+      DATABASE_URL: postgresql://controlar:controlar_local@db:5432/controlar
     ports:
       - "127.0.0.1:${API_PORT:-3000}:3000"
     depends_on:

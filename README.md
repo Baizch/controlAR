@@ -39,6 +39,8 @@ Para comprobar que PostgreSQL responde:
 pnpm db:check
 ```
 
+Cuando PostgreSQL está listo, el backend aplica las migraciones versionadas de Prisma y carga 30 productos iniciales. Para volver a ejecutar la carga con el entorno en marcha, usar `pnpm db:seed`. La clave única por nombre y presentación evita duplicados y la carga conserva los pedidos existentes.
+
 Si los puertos locales ya están ocupados, se pueden definir `FRONTEND_PORT`, `API_PORT` y `DB_PORT` en un archivo `.env` en la raíz antes de ejecutar Compose.
 
 Para detener el entorno:
@@ -47,7 +49,7 @@ Para detener el entorno:
 pnpm stop
 ```
 
-`pnpm stop` conserva los datos en el volumen `postgres-data`. La conexión desde la API y las migraciones quedan para una próxima etapa. Las dependencias de la aplicación se instalan durante la compilación de la imagen.
+`pnpm stop` conserva los datos en el volumen `postgres-data`. Las operaciones de negocio desde la API quedan para una próxima etapa. Las dependencias de la aplicación se instalan durante la compilación de la imagen.
 
 ## Alcance del MVP
 
