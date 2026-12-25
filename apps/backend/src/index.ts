@@ -1,7 +1,9 @@
 import Fastify from "fastify";
 import { healthResponseSchema } from "@controlar/shared";
+import { catalogRoutes } from "./features/catalog/routes.ts";
 
 const server = Fastify({ logger: true });
+server.register(catalogRoutes);
 
 server.get("/health", async () =>
   healthResponseSchema.parse({
