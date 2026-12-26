@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { es } from "zod/locales";
 
+export { productCategoryLabels, type ProductCategory } from "./catalog.ts";
+
 z.config(es());
 
 export {

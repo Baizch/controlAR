@@ -4,10 +4,18 @@ capabilities {
   +postgresDriver
 }
 
+enum CategoriaProducto {
+  almacen
+  bebidas
+  higiene
+  limpieza
+}
+
 model productos {
   id           Int            @id @default(autoincrement())
   nombre       String
   presentacion String
+  categoria    CategoriaProducto @default(almacen)
   items        pedido_items[]
 
   @@unique([nombre, presentacion])

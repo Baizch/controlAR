@@ -20,6 +20,29 @@
   "domain": {
     "namespaces": {
       "public": {
+        "enum": {
+          "CategoriaProducto": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "almacen",
+                "value": "almacen"
+              },
+              {
+                "name": "bebidas",
+                "value": "bebidas"
+              },
+              {
+                "name": "higiene",
+                "value": "higiene"
+              },
+              {
+                "name": "limpieza",
+                "value": "limpieza"
+              }
+            ]
+          }
+        },
         "models": {
           "pedido_items": {
             "fields": {
@@ -158,6 +181,19 @@
           },
           "productos": {
             "fields": {
+              "categoria": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CategoriaProducto",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -199,6 +235,9 @@
             },
             "storage": {
               "fields": {
+                "categoria": {
+                  "column": "categoria"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -351,7 +390,29 @@
               "uniques": []
             },
             "productos": {
+              "checks": [
+                {
+                  "expression": "\"categoria\" IN ('almacen', 'bebidas', 'higiene', 'limpieza')",
+                  "name": "productos_categoria_check_db611def",
+                  "prefix": "productos_categoria_check"
+                }
+              ],
               "columns": {
+                "categoria": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "almacen"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CategoriaProducto",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -388,13 +449,24 @@
                 }
               ]
             }
+          },
+          "valueSet": {
+            "CategoriaProducto": {
+              "kind": "valueSet",
+              "values": [
+                "almacen",
+                "bebidas",
+                "higiene",
+                "limpieza"
+              ]
+            }
           }
         },
         "id": "public",
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2226f9d819380ffa13f646ad2b900661e3910bc8438afebe746cf5e992172492"
+    "storageHash": "5bdf62f022d86c8bad64e5c6bdc7acca97f8f78b028d55f21c24ff86a0577883"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

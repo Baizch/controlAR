@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'2226f9d819380ffa13f646ad2b900661e3910bc8438afebe746cf5e992172492'>;
+  StorageHashBase<'5bdf62f022d86c8bad64e5c6bdc7acca97f8f78b028d55f21c24ff86a0577883'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -289,7 +289,18 @@ type DefaultLiteralValue<CodecId extends string, Encoded> = CodecId extends keyo
   : Encoded;
 type ParameterizedOutputTypeFunctions = PgParameterizedOutputTypes;
 
-type FieldTypeOverrides = {};
+type FieldTypeOverrides = {
+  readonly public: {
+    readonly models: {
+      readonly productos: {
+        readonly categoria: {
+          readonly output: 'almacen' | 'bebidas' | 'higiene' | 'limpieza';
+          readonly input: 'almacen' | 'bebidas' | 'higiene' | 'limpieza';
+        };
+      };
+    };
+  };
+};
 export type FieldOutputTypes = FieldTypesFromDomain<
   ContractBase['domain']['namespaces'],
   CodecTypes,
@@ -306,7 +317,16 @@ export type FieldInputTypes = FieldTypesFromDomain<
   'input',
   ContractBase['storage']['namespaces']
 >;
-type ColumnTypeOverrides = {};
+type ColumnTypeOverrides = {
+  readonly public: {
+    readonly productos: {
+      readonly categoria: {
+        readonly output: 'almacen' | 'bebidas' | 'higiene' | 'limpieza';
+        readonly input: 'almacen' | 'bebidas' | 'higiene' | 'limpieza';
+      };
+    };
+  };
+};
 export type StorageColumnTypes = ColumnTypesFromStorage<
   ContractBase['storage'],
   CodecTypes,
@@ -339,6 +359,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'items';
   };
   export type public_productos = {
+    categoria: FieldOutputTypes['public']['productos']['categoria'];
     id: FieldOutputTypes['public']['productos']['id'];
     nombre: FieldOutputTypes['public']['productos']['nombre'];
     presentacion: FieldOutputTypes['public']['productos']['presentacion'];
@@ -470,6 +491,16 @@ type ContractBase = Omit<
             };
             readonly productos: {
               columns: {
+                readonly categoria: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'almacen'>;
+                  };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -497,6 +528,12 @@ type ContractBase = Omit<
               uniques: readonly [{ readonly columns: readonly ['nombre', 'presentacion'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+          };
+          readonly valueSet: {
+            readonly CategoriaProducto: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['almacen', 'bebidas', 'higiene', 'limpieza'];
             };
           };
         };
@@ -615,6 +652,10 @@ type ContractBase = Omit<
           };
           readonly productos: {
             readonly fields: {
+              readonly categoria: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -645,12 +686,32 @@ type ContractBase = Omit<
               readonly table: 'productos';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly categoria: { readonly column: 'categoria' };
                 readonly id: { readonly column: 'id' };
                 readonly nombre: { readonly column: 'nombre' };
                 readonly presentacion: { readonly column: 'presentacion' };
               };
             };
           };
+        };
+        readonly enum: {
+          readonly CategoriaProducto: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'almacen'; readonly value: 'almacen' },
+              { readonly name: 'bebidas'; readonly value: 'bebidas' },
+              { readonly name: 'higiene'; readonly value: 'higiene' },
+              { readonly name: 'limpieza'; readonly value: 'limpieza' },
+            ];
+          };
+        };
+        readonly enumMemberTypes?: {
+          readonly CategoriaProducto: readonly [
+            { readonly name: 'almacen'; readonly value: 'almacen' },
+            { readonly name: 'bebidas'; readonly value: 'bebidas' },
+            { readonly name: 'higiene'; readonly value: 'higiene' },
+            { readonly name: 'limpieza'; readonly value: 'limpieza' },
+          ];
         };
       };
     };
