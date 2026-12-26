@@ -1,24 +1,22 @@
-import { Card, Layout, Typography } from "antd";
-import { healthResponseSchema, type HealthResponse } from "@controlar/shared";
+import { CheckSquareOutlined } from "@ant-design/icons";
+import { Link } from "react-router";
+import { CatalogView } from "./features/catalog/CatalogView.tsx";
 
-const exampleHealth: HealthResponse = healthResponseSchema.parse({
-  status: "ok",
-  timestamp: new Date().toISOString(),
-});
-
-export default function App(): React.JSX.Element {
+export default function App() {
   return (
-    <Layout className="app-shell">
-      <main>
-        <Card title="controlAR" className="welcome-card">
-          <Typography.Paragraph>
-            React, Ant Design, and the shared validation package are ready.
-          </Typography.Paragraph>
-          <Typography.Text type="secondary">
-            API status: {exampleHealth.status}
-          </Typography.Text>
-        </Card>
+    <div className="app-shell">
+      <header className="app-header">
+        <Link className="app-brand" to="/">
+          <span className="brand-mark" aria-hidden="true"><CheckSquareOutlined /></span>
+          Controlar
+        </Link>
+        <nav aria-label="Navegación principal">
+          <Link className="active-nav" to="/" aria-current="page">Catálogo</Link>
+        </nav>
+      </header>
+      <main className="app-main">
+        <CatalogView />
       </main>
-    </Layout>
+    </div>
   );
 }

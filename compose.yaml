@@ -1,6 +1,8 @@
 services:
   frontend:
     build: .
+    environment:
+      API_PROXY_TARGET: http://backend:3000
     command: ["pnpm", "--filter", "@controlar/frontend", "dev", "--host", "0.0.0.0", "--strictPort"]
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
