@@ -1,4 +1,16 @@
 import { z } from "zod";
+import { es } from "zod/locales";
+
+z.config(es());
+
+export {
+  createOrderSchema,
+  updateOrderDeliverySchema,
+  updateOrderSchema,
+  type CreateOrderInput,
+  type UpdateOrderDeliveryInput,
+  type UpdateOrderInput,
+} from "./orders.ts";
 
 export const healthResponseSchema = z.object({
   status: z.literal("ok"),

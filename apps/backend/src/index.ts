@@ -1,9 +1,17 @@
 import Fastify from "fastify";
 import { healthResponseSchema } from "@controlar/shared";
+import { createDatabase } from "./db/client.ts";
 import { catalogRoutes } from "./features/catalog/routes.ts";
+import { orderRoutes } from "./features/orders/routes.ts";
 
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error("DATABASE_URL is required");
+
+const db = createDatabase(url);
 const server = Fastify({ logger: true });
-server.register(catalogRoutes);
+server.addHook("onClose", () => db.close());
+server.register(catalogRoutes, { db });
+server.register(orderRoutes, { db });
 
 server.get("/health", async () =>
   healthResponseSchema.parse({
