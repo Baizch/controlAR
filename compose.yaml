@@ -1,6 +1,8 @@
 services:
   frontend:
-    build: .
+    build:
+      context: .
+      target: app
     environment:
       API_PROXY_TARGET: http://backend:3000
     command: ["pnpm", "--filter", "@controlar/frontend", "dev", "--host", "0.0.0.0", "--strictPort"]
@@ -11,7 +13,9 @@ services:
         condition: service_healthy
 
   backend:
-    build: .
+    build:
+      context: .
+      target: app
     command: ["pnpm", "--filter", "@controlar/backend", "start:compose"]
     environment:
       DATABASE_URL: postgresql://controlar:controlar_local@db:5432/controlar
@@ -41,6 +45,17 @@ services:
       interval: 2s
       timeout: 3s
       retries: 30
+
+  e2e:
+    profiles: ["test"]
+    build:
+      context: .
+      target: e2e
+    init: true
+    shm_size: 1gb
+    environment:
+      CI: "true"
+    entrypoint: ["pnpm", "--filter", "@controlar/frontend", "test:e2e"]
 
 volumes:
   postgres-data:

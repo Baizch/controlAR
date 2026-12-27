@@ -53,6 +53,18 @@ pnpm stop
 
 ## Alcance del MVP
 
+### Cómo reproducir un fallo al guardar la entrega
+
+Con Docker en ejecución, ejecutar toda la suite desde la raíz:
+
+```bash
+pnpm test:e2e
+```
+
+El contenedor incluye Chromium y ejecuta su propio servidor de pruebas. Para ejecutar solo la prueba de pedidos, usar `pnpm test:e2e orders.spec.ts`.
+
+La prueba demora el primer `PATCH` hasta que la pantalla muestra la fecha, el importe y el estado nuevos. Luego devuelve HTTP 500 y comprueba que se restauran los datos anteriores, que el formulario conserva lo escrito y que **Reintentar** vuelve a enviar los mismos valores.
+
 ## Decisiones importantes
 
 ## Uso de IA

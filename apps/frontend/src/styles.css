@@ -46,12 +46,18 @@ a { color: inherit; text-decoration: none; }
 
 .brand-mark { background: #1a6754; color: #e0fff3; font-size: 19px; }
 .product-mark { background: #254236; color: #9ad9bf; }
-.app-header nav { display: flex; }
+.app-header nav { display: flex; gap: 18px; }
 
-.active-nav {
+.app-header nav a {
   display: flex;
   align-items: center;
   padding-inline: 5px;
+  border-bottom: 2px solid transparent;
+  color: #b4cfc1;
+  font-weight: 650;
+}
+
+.app-header nav .active-nav {
   border-bottom: 2px solid #7bc4a6;
   color: #9ad9bf;
   font-weight: 650;
@@ -145,8 +151,83 @@ a { color: inherit; text-decoration: none; }
 
 .catalog-error { flex-direction: column; }
 
+.orders-heading, .order-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.orders-heading { margin-bottom: 24px; }
+.orders-heading .catalog-intro { margin-bottom: 0; }
+.order-primary-link, .order-cancel-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding-inline: 15px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.order-primary-link { background: #7bc4a6; color: #12201b; }
+.order-primary-link:hover { background: #9de1c4; }
+.order-cancel-link:hover { background: #223b30; }
+.order-back, .order-link { color: #9ad9bf; font-weight: 650; }
+.order-back:hover, .order-link:hover { text-decoration: underline; }
+.order-back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 18px; font-size: 14px; }
+.order-copy-feedback { color: #b4cfc1; margin: -10px 0 18px; }
+.order-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(230px, 1fr); gap: 18px; align-items: start; }
+.order-panel { min-width: 0; padding: 20px; background: #172820; border: 1px solid #334a3f; border-radius: 14px; }
+.order-panel h2 { margin: 0 0 16px; font-size: 17px; letter-spacing: -0.025em; }
+.order-panel-heading h2, .order-summary h2 { margin: 0; }
+.order-panel-heading > span { color: #b4cfc1; font-size: 13px; }
+.order-item-fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(74px, .42fr) auto; align-items: start; gap: 10px; margin-bottom: 14px; }
+.order-item-fields > button { margin-top: 22px; }
+.order-field { display: grid; gap: 6px; min-width: 0; }
+.order-field label { font-size: 13px; font-weight: 650; line-height: 16px; }
+.order-field .ant-input-number { width: 100%; }
+.order-field :is(.ant-input, .ant-input-affix-wrapper, .ant-input-number, .ant-select):focus-within {
+  outline: 2px solid #9de1c4;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.order-field-error { font-size: 13px; color: #ffa7a1; }
+.order-summary, .delivery-form { display: grid; gap: 12px; }
+.delivery-form { margin-top: 16px; }
+.order-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.order-facts { display: grid; gap: 12px; margin: 16px 0; font-size: 14px; }
+.order-summary .order-facts { margin-block: 6px; }
+.order-facts div { display: flex; justify-content: space-between; gap: 8px; }
+.order-facts dt, .order-products small { color: #b4cfc1; }
+.order-facts dd { margin: 0; text-align: end; font-weight: 650; }
+.order-products { list-style: none; padding: 0; margin: 6px 0 14px; }
+.order-products li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+.order-products li + li { border-top: 1px solid #334a3f; }
+.order-products small { display: block; margin-top: 4px; }
+.order-status.ant-tag { margin: 0; border: 0; padding: 3px 8px; font-size: 12px; font-weight: 650; }
+.order-status.is-pending { color: #ffca78; background: #463820; }
+.order-status.is-confirmed { color: #b2ebce; background: #254c3c; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .order-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 560px) {
   .app-header { gap: 20px; }
+  .app-header nav { gap: 6px; }
   .catalog-filters { grid-template-columns: minmax(0, 1fr) auto; padding: 15px; }
   .catalog-field:first-child { grid-column: 1 / -1; }
   .catalog-table .ant-table-thead > tr > th,

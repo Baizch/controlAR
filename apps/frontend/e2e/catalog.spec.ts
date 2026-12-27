@@ -24,6 +24,7 @@ test("a shared URL, refresh and browser history restore the applied filters and 
   const category = page.getByRole("combobox", { name: "Categoría" });
   const original = page.getByText("arroz · almacen · página 2");
   await page.goto("/?q=arroz&category=almacen&page=2");
+  await expect(page).toHaveURL(/\/catalogo\?q=arroz&category=almacen&page=2$/);
   await expect(search).toHaveValue("arroz");
   await expect(page.getByText("Almacén", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Página 2", exact: true })).toHaveAttribute("aria-current", "page");
@@ -69,7 +70,7 @@ test("a late response from the first search cannot replace the second search", a
     }
   });
 
-  await page.goto("/");
+  await page.goto("/catalogo");
   await expect(page.getByText("Producto inicial")).toBeVisible();
   const search = page.getByRole("textbox", { name: "Buscar producto" });
   await search.fill("arroz");
@@ -106,7 +107,7 @@ test("retry keeps the current URL and shows an empty result after recovery", asy
     retryRequests++;
     return route.fulfill({ json: { items: [], page: 2, pageSize: 10, total: 0 } });
   });
-  await page.goto("/?q=inexistente&category=limpieza&page=2");
+  await page.goto("/catalogo?q=inexistente&category=limpieza&page=2");
   await expect(page.getByRole("alert")).toHaveText("No se pudo cargar el catálogo.");
   recovering = true;
   await page.getByRole("button", { name: "Reintentar" }).press("Enter");
