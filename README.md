@@ -51,6 +51,10 @@ pnpm stop
 
 `pnpm stop` conserva los datos en el volumen `postgres-data`. Las dependencias de la aplicación se instalan durante la compilación de la imagen.
 
+## Manual de usuario
+
+Las instrucciones para consultar el catálogo y trabajar con pedidos están en el [manual de usuario](MANUAL.md).
+
 ## Pruebas de punta a punta
 
 Con Docker en ejecución, ejecutar toda la suite desde la raíz:
