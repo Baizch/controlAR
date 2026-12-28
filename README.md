@@ -49,7 +49,7 @@ Para detener el entorno:
 pnpm stop
 ```
 
-`pnpm stop` conserva los datos en el volumen `postgres-data`. Las operaciones de negocio desde la API quedan para una próxima etapa. Las dependencias de la aplicación se instalan durante la compilación de la imagen.
+`pnpm stop` conserva los datos en el volumen `postgres-data`. Las dependencias de la aplicación se instalan durante la compilación de la imagen.
 
 ## Pruebas de punta a punta
 
@@ -69,7 +69,34 @@ La prueba demora el primer `PATCH` hasta que la pantalla muestra la fecha, el im
 
 ## Alcance del MVP
 
+ControlAR permite consultar un catálogo de productos para reponer, buscar por nombre y filtrar por categoría. Los resultados se muestran de a 10 productos por página.
+
+Desde **Pedidos** se puede crear un pedido seleccionando productos y cantidades, consultar los pedidos guardados y abrir sus detalles. Cada pedido se puede copiar como texto para enviarlo por WhatsApp, modificar tanto sus productos como cantidades y completar con la fecha de entrega e importe final. La fecha se ingresa con formato día, mes y año.
+
+Para una etapa posterior queda la opción de borrar pedidos. Por ahora, un pedido se puede corregir mediante la edición de sus productos y cantidades.
+
 ## Decisiones importantes
+
+- El repositorio reúne frontend, backend y un paquete compartido en un monorepo administrado con pnpm. La organización por funcionalidades mantiene juntas las piezas de catálogo y pedidos.
+- El frontend usa React, TypeScript en modo estricto, Vite y Ant Design. La API usa Node.js, TypeScript en modo estricto y Fastify.
+- Las validaciones Zod de pedidos se exportan desde `@controlar/shared` y se ejecutan tanto en el formulario como en la API.
+- Prisma conecta la API con PostgreSQL. Las migraciones preparan la base y la carga inicial incorpora 30 productos. En una base nueva no hay pedidos.
+- Docker Compose inicia frontend, API y base de datos con un comando. Un volumen conserva los datos entre reinicios.
+- El catálogo filtra en la base de datos y devuelve hasta 10 productos por página. La búsqueda por nombre ignora mayúsculas, minúsculas y tildes. Los filtros y la página se guardan en la URL.
+- Al guardar la entrega, la interfaz muestra los cambios de inmediato. Si la solicitud falla, restaura los valores anteriores y permite reintentar.
+
+## Puntos del núcleo
+
+| Punto del núcleo                         | Dónde se demuestra                                                                                                                                                                                                                                               |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TypeScript en modo estricto              | [Configuración base](tsconfig.base.json), [frontend](apps/frontend/tsconfig.app.json) y [backend](apps/backend/tsconfig.json). Ejecutar `pnpm typecheck`.                                                                                                        |
+| Validación compartida                    | [Esquemas de pedidos](packages/shared/src/orders.ts), [formulario](apps/frontend/src/features/orders/OrderItemsForm.tsx) y [rutas de la API](apps/backend/src/features/orders/routes.ts).                                                                        |
+| Actualización optimista y rollback       | [Detalle del pedido](apps/frontend/src/features/orders/OrdersViews.tsx) y [prueba de rollback](apps/frontend/e2e/orders.spec.ts).                                                                                                                                |
+| URL compartible y navegación hacia atrás | [Vista del catálogo](apps/frontend/src/features/catalog/CatalogView.tsx) y prueba de URL e historial en [catalog.spec.ts](apps/frontend/e2e/catalog.spec.ts).                                                                                                    |
+| Respuestas de búsqueda fuera de orden    | Prueba `Una búsqueda o filtro que descarta respuestas viejas` en [catalog.spec.ts](apps/frontend/e2e/catalog.spec.ts).                                                                                                                                           |
+| Estados de carga, error y vacío          | [Catálogo](apps/frontend/src/features/catalog/CatalogView.tsx) y [vistas de pedidos](apps/frontend/src/features/orders/OrdersViews.tsx).                                                                                                                         |
+| Teclado y accesibilidad                  | Etiquetas en el [formulario de pedido](apps/frontend/src/features/orders/OrderItemsForm.tsx) y [estilos de foco](apps/frontend/src/styles.css). Los controles se pueden recorrer con Tab y activar con el teclado.                                               |
+| Inicio y prueba de punta a punta         | `pnpm start:build` crea la primer build del proyecto. `pnpm start` inicia la aplicación sin necesidad de generar otra build. `pnpm test:e2e` ejecuta las pruebas, incluida la [creación y edición con base de datos real](apps/frontend/e2e/order-flow.spec.ts). |
 
 ## Uso de IA
 
