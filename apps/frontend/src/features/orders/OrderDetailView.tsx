@@ -1,90 +1,15 @@
-import { ArrowLeftOutlined, CopyOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, Button, Empty, Input, Spin, Table, Tag } from "antd";
-import type { TableColumnsType } from "antd";
+import { CopyOutlined, EditOutlined } from "@ant-design/icons";
+import { Alert, Button, Input, Spin } from "antd";
 import { updateOrderSchema } from "@controlar/shared";
 import { Package } from "lucide-react";
 import { useCallback, useState } from "react";
 import type { SubmitEvent } from "react";
-import { Link, useNavigate, useParams } from "react-router";
-import { OrderItemsForm } from "./OrderItemsForm.tsx";
-import { createOrder, OrderRequestError, patchOrder, readOrder, readOrders } from "./orders-api.ts";
-import type { FieldIssue, OrderDetail, OrderSummary } from "./orders-api.ts";
-import { useOrderResource } from "./use-order-resource.ts";
-
-const money = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" });
-const amountText = (value: string | null) => value === null ? "Sin importe" : money.format(Number(value));
-const orderName = (id: number) => `Pedido #${String(id).padStart(3, "0")}`;
-const unitText = (count: number) => `${count} ${count === 1 ? "unidad" : "unidades"}`;
-
-function maskDeliveryDate(value: string) {
-  const digits = value.replace(/\D/g, "").slice(0, 8);
-  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join("/");
-}
-
-function Status({ order }: { order: OrderSummary }) {
-  const confirmed = order.fecha_entrega !== null && order.valor_final !== null;
-  return <Tag className={`order-status ${confirmed ? "is-confirmed" : "is-pending"}`}>
-    {confirmed ? "Confirmado" : "Por confirmar"}
-  </Tag>;
-}
-
-function BackToOrders() {
-  return <Link className="order-back" to="/pedidos"><ArrowLeftOutlined aria-hidden="true" /> Pedidos</Link>;
-}
-
-function LoadError({ retry, message }: { retry: () => void; message: string }) {
-  return <Alert type="error" title={message} action={<Button onClick={retry}>Reintentar</Button>} />;
-}
-
-const orderColumns: TableColumnsType<OrderSummary> = [
-  { title: "Pedido", render: (_, order) => <Link className="order-link" to={`/pedidos/${order.id}`}>{orderName(order.id)}</Link> },
-  { title: "Entrega", render: (_, order) => order.fecha_entrega ?? "Sin fecha" },
-  { title: "Importe final", render: (_, order) => amountText(order.valor_final) },
-  { title: "Estado", render: (_, order) => <Status order={order} /> },
-  { title: "Detalle", render: (_, order) => <Link className="order-link" to={`/pedidos/${order.id}`} aria-label={`Abrir ${orderName(order.id)}`}>Abrir</Link> },
-];
-
-export function OrdersView() {
-  const { result, retry } = useOrderResource(readOrders);
-  const orders = result && "data" in result ? [...result.data].reverse() : [];
-  return (
-    <>
-      <div className="orders-heading">
-        <div><h1>Pedidos</h1><p className="catalog-intro">Consultá tus pedidos, registrá cuándo llegan y cuánto hay que pagar.</p></div>
-        <Link className="order-primary-link" to="/pedidos/nuevo"><PlusOutlined aria-hidden="true" /> Nuevo pedido</Link>
-      </div>
-      <section className="catalog-panel" aria-label="Pedidos guardados">
-        <Table className="catalog-table" rowKey="id" columns={orderColumns} dataSource={orders} pagination={false}
-          scroll={{ x: 600 }} locale={{ emptyText: !result
-            ? <div className="catalog-state" role="status"><Spin size="small" /> Cargando pedidos…</div>
-            : "error" in result
-              ? <LoadError retry={retry} message="No se pudieron cargar los pedidos." />
-              : <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Todavía no hay pedidos." /> }}
-        />
-      </section>
-    </>
-  );
-}
-
-export function NewOrderView() {
-  const navigate = useNavigate();
-  return (
-    <>
-      <BackToOrders />
-      <h1>Nuevo pedido</h1>
-      <p className="catalog-intro">Seleccioná los productos y las cantidades para reponer.</p>
-      <OrderItemsForm
-        onSave={async (body) => {
-          const order = await createOrder(body);
-          void navigate(`/pedidos/${order.id}`);
-        }}
-        renderCancel={(saving) => saving
-          ? <Button type="text" disabled>Cancelar</Button>
-          : <Link className="order-cancel-link" to="/pedidos">Cancelar</Link>}
-      />
-    </>
-  );
-}
+import { useParams } from "react-router";
+import {
+  amountText, BackToOrders, LoadError, maskDeliveryDate, orderName, OrderItemsForm, OrderRequestError,
+  patchOrder, readOrder, Status, unitText, useOrderResource,
+  type FieldIssue, type OrderDetail, type OrderSummary,
+} from "./internal/index.ts";
 
 export function OrderDetailView() {
   const { id = "" } = useParams();

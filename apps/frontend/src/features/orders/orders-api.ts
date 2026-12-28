@@ -1,5 +1,5 @@
 import type { CreateOrderInput, UpdateOrderInput } from "@controlar/shared";
-import { fetchCatalog } from "../catalog/catalog-api.ts";
+import { fetchCatalog } from "../catalog/index.ts";
 
 export type OrderSummary = {
   id: number;

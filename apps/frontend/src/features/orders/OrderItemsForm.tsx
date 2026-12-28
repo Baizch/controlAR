@@ -3,8 +3,7 @@ import { Alert, Button, InputNumber, Select, Spin } from "antd";
 import { createOrderSchema, updateOrderSchema, type CreateOrderInput } from "@controlar/shared";
 import { useId, useRef, useState } from "react";
 import type { ReactNode, SubmitEvent } from "react";
-import { OrderRequestError, readProductOptions, type FieldIssue } from "./orders-api.ts";
-import { useOrderResource } from "./use-order-resource.ts";
+import { OrderRequestError, readProductOptions, useOrderResource, type FieldIssue } from "./internal/data.ts";
 
 type DraftRow = { key: number; producto_id?: number; cantidad: number | null };
 type Props = {

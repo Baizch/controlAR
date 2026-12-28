@@ -1,7 +1,7 @@
 import { CheckSquareOutlined } from "@ant-design/icons";
 import { Link, Navigate, NavLink, Route, Routes, useLocation } from "react-router";
-import { CatalogView } from "./features/catalog/CatalogView.tsx";
-import { NewOrderView, OrderDetailView, OrdersView } from "./features/orders/OrdersViews.tsx";
+import { CatalogView } from "./features/catalog/index.ts";
+import { NewOrderView, OrderDetailView, OrdersView } from "./features/orders/index.ts";
 
 export default function App() {
   const { search, hash } = useLocation();
