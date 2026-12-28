@@ -1,0 +1,119 @@
+[
+  {
+    "id": "column.public.productos.categoria",
+    "label": "Add column \"categoria\" to \"productos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "categoria",
+        "table": "productos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"categoria\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "productos",
+          "categoria"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"categoria\" on \"productos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"categoria\"",
+        "sql": "ALTER TABLE \"public\".\"productos\" ADD COLUMN \"categoria\" text DEFAULT 'almacen' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"categoria\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "productos",
+          "categoria"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"categoria\" on \"productos\""
+        }
+      },
+      {
+        "description": "verify column \"categoria\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "productos",
+          "categoria",
+          "text"
+        ]
+      },
+      {
+        "description": "verify column \"categoria\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "productos",
+          "categoria",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.productos.productos_categoria_check_db611def",
+    "label": "Add check constraint \"productos_categoria_check_db611def\" on \"productos\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "productos_categoria_check_db611def",
+        "table": "productos"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"productos_categoria_check_db611def\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "productos_categoria_check_db611def",
+          "public",
+          "\"public\".\"productos\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"productos_categoria_check_db611def\" on \"productos\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"productos_categoria_check_db611def\"",
+        "sql": "ALTER TABLE \"public\".\"productos\" ADD CONSTRAINT \"productos_categoria_check_db611def\" CHECK (\"categoria\" IN ('almacen', 'bebidas', 'higiene', 'limpieza'))"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"productos_categoria_check_db611def\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "productos_categoria_check_db611def",
+          "public",
+          "\"public\".\"productos\"",
+          "c"
+        ]
+      }
+    ]
+  }
+]

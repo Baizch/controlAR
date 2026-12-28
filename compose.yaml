@@ -1,0 +1,61 @@
+services:
+  frontend:
+    build:
+      context: .
+      target: app
+    environment:
+      API_PROXY_TARGET: http://backend:3000
+    command: ["pnpm", "--filter", "@controlar/frontend", "dev", "--host", "0.0.0.0", "--strictPort"]
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: .
+      target: app
+    command: ["pnpm", "--filter", "@controlar/backend", "start:compose"]
+    environment:
+      DATABASE_URL: postgresql://controlar:controlar_local@db:5432/controlar
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(response => { if (!response.ok) process.exitCode = 1 })"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  db:
+    image: postgres:19.0-trixie
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    environment:
+      POSTGRES_DB: controlar
+      POSTGRES_USER: controlar
+      POSTGRES_PASSWORD: controlar_local
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  e2e:
+    profiles: ["test"]
+    build:
+      context: .
+      target: e2e
+    init: true
+    shm_size: 1gb
+    environment:
+      CI: "true"
+    entrypoint: ["pnpm", "--filter", "@controlar/frontend", "test:e2e"]
+
+volumes:
+  postgres-data:
