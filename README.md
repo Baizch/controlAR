@@ -51,9 +51,7 @@ pnpm stop
 
 `pnpm stop` conserva los datos en el volumen `postgres-data`. Las operaciones de negocio desde la API quedan para una próxima etapa. Las dependencias de la aplicación se instalan durante la compilación de la imagen.
 
-## Alcance del MVP
-
-### Cómo reproducir un fallo al guardar la entrega
+## Pruebas de punta a punta
 
 Con Docker en ejecución, ejecutar toda la suite desde la raíz:
 
@@ -61,9 +59,15 @@ Con Docker en ejecución, ejecutar toda la suite desde la raíz:
 pnpm test:e2e
 ```
 
-El contenedor incluye Chromium y ejecuta su propio servidor de pruebas. Para ejecutar solo la prueba de pedidos, usar `pnpm test:e2e orders.spec.ts`.
+El comando ejecuta las pruebas de interfaz con respuestas controladas y la prueba de creación y edición de un pedido con la API y PostgreSQL reales. Para esta última, crea un proyecto Docker temporal con su propia base de datos y elimina sus contenedores y volumen al terminar. La prueba recarga el detalle y comprueba que los cambios siguen guardados. El contenedor incluye Chromium.
+
+### Cómo reproducir un fallo al guardar la entrega
+
+Para ejecutar la prueba de rollback, usar `pnpm test:e2e orders.spec.ts`.
 
 La prueba demora el primer `PATCH` hasta que la pantalla muestra la fecha, el importe y el estado nuevos. Luego devuelve HTTP 500 y comprueba que se restauran los datos anteriores, que el formulario conserva lo escrito y que **Reintentar** vuelve a enviar los mismos valores.
+
+## Alcance del MVP
 
 ## Decisiones importantes
 

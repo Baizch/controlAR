@@ -1,0 +1,10 @@
+services:
+  frontend:
+    ports: !reset []
+  backend:
+    ports: !reset []
+  db:
+    ports: !reset []
+  e2e:
+    environment:
+      API_PROXY_TARGET: http://backend:3000

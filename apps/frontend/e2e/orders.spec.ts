@@ -46,6 +46,7 @@ test("a failed delivery PATCH rolls back the visible details and status, then re
     await requested.promise;
     await expect(page.getByText("Confirmado", { exact: true })).toBeVisible();
     await expect(page.getByText(delivery.fecha_entrega, { exact: true })).toBeVisible();
+    await expect(page.locator(".order-facts dd").nth(1)).toHaveText(/1\.250,50/);
 
     failResponse.resolve();
     await expect(page.getByRole("alert")).toContainText("Se restauraron los valores anteriores.");
