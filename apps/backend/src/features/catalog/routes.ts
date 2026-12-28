@@ -1,7 +1,6 @@
 import type { FastifyPluginAsync } from "fastify";
 import type { createDatabase } from "../../db/client.ts";
-import { listProducts } from "./list-products.ts";
-import { parseCatalogQuery } from "./query-params.ts";
+import { listProducts, parseCatalogQuery } from "./query/index.ts";
 
 export const catalogRoutes: FastifyPluginAsync<{ db: ReturnType<typeof createDatabase> }> = async (server, { db }) => {
   server.get<{ Querystring: { q?: unknown; page?: unknown; category?: unknown } }>("/products", async (request, reply) => {

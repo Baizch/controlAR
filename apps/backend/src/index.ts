@@ -1,8 +1,7 @@
 import Fastify from "fastify";
 import { healthResponseSchema } from "@controlar/shared";
 import { createDatabase } from "./db/client.ts";
-import { catalogRoutes } from "./features/catalog/routes.ts";
-import { orderRoutes } from "./features/orders/routes.ts";
+import { catalogRoutes, orderRoutes } from "./features/index.ts";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is required");
